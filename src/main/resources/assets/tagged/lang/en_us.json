@@ -1,0 +1,32 @@
+{
+  "gameplay.tagged.enable_ally_checks": "Enabled ally checks; you will no longer put allies in combat",
+  "gameplay.tagged.disable_ally_checks": "Disabled ally checks; you can now put allies in combat",
+  "gameplay.tagged.ally_checks_enabled": "[Ally Checks Enabled]",
+  "gameplay.tagged.ally_checks_disabled": "[Ally Checks Disabled]",
+  "gameplay.tagged.trust": "Allied %1$s",
+  "gameplay.tagged.untrust": "Un-allied %1$s",
+  "gameplay.tagged.auto_untrust": "Auto-removed %1$s from ally list",
+  "gameplay.tagged.apologize": "%1$s is no longer in combat to you",
+  "gameplay.tagged.enter_combat": "You are now in combat to %1$s",
+  "gameplay.tagged.exit_combat": "You are no longer in combat to %1$s",
+  "gameplay.tagged.ally_list" : "are allied/trusted by you",
+  "gameplay.tagged.tag_list" : "are in combat to you",
+  "gameplay.tagged.no_tags" : "No players are in combat to you",
+  "gameplay.tagged.no_allies" : "No players allied/trusted by you",
+
+  "gameplay.tagged.hidden" : "[???]",
+
+  "text.autoconfig.tagged_config.option.combat_tags": "Combat Tag Settings",
+  "text.autoconfig.tagged_config.option.combat_tags.showCombatTag": "Show Combat Tag",
+  "text.autoconfig.tagged_config.option.combat_tags.combatTagXOffset": "Icon X-Offset",
+  "text.autoconfig.tagged_config.option.combat_tags.combatTagYOffset": "Icon Y-Offset",
+  "text.autoconfig.tagged_config.option.combat_tags.tagDurationTextColor": "Tag Duration Text Color",
+  "text.autoconfig.tagged_config.option.combat_tags.notifications": "Notify when leaving/entering combat",
+
+  "text.autoconfig.tagged_config.option.ally_check_display": "Ally Check Display Settings",
+  "text.autoconfig.tagged_config.option.ally_check_display.showAllyCheckMode": "Ally Check Display Mode",
+  "text.autoconfig.tagged_config.option.ally_check_display.allyCheckTextXOffset": "Text X-Offset",
+  "text.autoconfig.tagged_config.option.ally_check_display.allyCheckTextYOffset": "Text Y-Offset",
+  "text.autoconfig.tagged_config.option.ally_check_display.allyCheckEnabledTextColor": "Enabled Text Color",
+  "text.autoconfig.tagged_config.option.ally_check_display.allyCheckDisabledTextColor": "Disabled Text Color"
+}

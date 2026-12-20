@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "tagged",
+  "version": "${version}",
+  "name": "Tagged",
+  "description": "Simple combat tags with a unique display for when in combat and item disabling via item tags. Also allows for a trust system",
+  "authors": [
+    "Slyfily - The main guy",
+    "Kristianyto - Tester"
+  ],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/tagged/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "kqffee.tagged.client.TaggedClient"
+    ],
+    "main": [
+      "kqffee.tagged.Tagged"
+    ],
+    "cardinal-components": [
+      "kqffee.tagged.cca.TaggedComponents"
+    ],
+    "modmenu": [ "kqffee.tagged.config.TaggedModMenuConfig"
+    ]
+  },
+  "mixins": [
+    "tagged.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  },
+  "custom": {
+    "cardinal-components": [
+      "tagged:combat_tags"
+    ]
+  }
+}
