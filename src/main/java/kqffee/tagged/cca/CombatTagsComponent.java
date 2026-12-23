@@ -90,6 +90,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
     public void tryAddCombatTag(PlayerEntity aggressor) {
         if (!TaggedComponents.COMBAT_TAGS.get(aggressor).isAlly(this.player) && !this.player.getUuid().equals(aggressor.getUuid())) {
             addCombatTag(aggressor);
+            TaggedComponents.COMBAT_TAGS.get(aggressor).addShortCombatTag(this.player);
         }
     }
 
@@ -104,6 +105,20 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
         }
         combatTags.add(new Pair<>(aggressor.getUuid(), this.player.getWorld().getGameRules().getInt(TaggedGameRules.COMBAT_TAG_DURATION)));
         if (Tagged.taggedConfig.combat_tags.notifications) this.player.sendMessage(Text.translatable("gameplay.tagged.enter_combat", getPlayerName(aggressor)).formatted(Formatting.RED));
+
+        TaggedComponents.COMBAT_TAGS.sync(this.player);
+    }
+
+    public void addShortCombatTag(PlayerEntity aggressor) {
+        if (this.player.getWorld().getGameRules().getInt(TaggedGameRules.MUTUAL_COMBAT_TAG_DURATION) <= 0) return;
+
+        for (int i = 0; i < combatTags.size(); i++) {
+            if (combatTags.get(i).getLeft().equals(aggressor.getUuid())) {
+                return;
+            }
+        }
+        combatTags.add(new Pair<>(aggressor.getUuid(), this.player.getWorld().getGameRules().getInt(TaggedGameRules.MUTUAL_COMBAT_TAG_DURATION)));
+        if (Tagged.taggedConfig.combat_tags.mutualTagNotification) this.player.sendMessage(Text.translatable("gameplay.tagged.mutual_enter_combat", getPlayerName(aggressor)).formatted(Formatting.RED));
 
         TaggedComponents.COMBAT_TAGS.sync(this.player);
     }
@@ -157,7 +172,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
     }
 
     public boolean isAlly(PlayerEntity player) {
-        if (!this.allyChecks) return false;
+        if (!this.allyChecks  || !TaggedComponents.COMBAT_TAGS.get(player).allyChecksEnabled()) return false;
 
         for (Triple<UUID, Integer, Integer> trustedGroup : this.trustedList) {
             if (trustedGroup.getLeft().equals(player.getUuid())) return true;
@@ -199,7 +214,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
     }
 
     public static Text getPlayerName(PlayerEntity playerEntity) {
-        return (playerEntity.shouldRenderName() && !playerEntity.hasStatusEffect(StatusEffects.INVISIBILITY)) ? playerEntity.getDisplayName() : Text.translatable("gameplay.tagged.hidden");
+        return (playerEntity.shouldRenderName() && !playerEntity.isInvisible() && !playerEntity.hasStatusEffect(StatusEffects.INVISIBILITY)) ? playerEntity.getDisplayName() : Text.translatable("gameplay.tagged.hidden");
     }
 
     public Text getPlayerName(UUID uuid) {
@@ -216,6 +231,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
 
     @Override
     public void serverTick() {
+        int combatTagCount = this.combatTags.size();
         this.combatTags.removeIf(combatTag -> {
             if (this.player.getServer()== null) return false;
 
@@ -223,6 +239,15 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
             if (remove && Tagged.taggedConfig.combat_tags.notifications) this.player.sendMessage(Text.translatable("gameplay.tagged.exit_combat", getPlayerName(combatTag.getLeft())).formatted(Formatting.GRAY));
             return remove;
         });
+        if (this.combatTags.size() <= 0 && combatTagCount > 0) {
+            for (Item item : Registries.ITEM.stream().toList()) {
+                if (item.getRegistryEntry().isIn(TaggedTags.DISABLED_IN_COMBAT)) {
+                    this.player.getItemCooldownManager().set(item, 1000);
+
+                    if (this.longestTag() <= 1) this.player.getItemCooldownManager().remove(item);
+                }
+            }
+        }
 
         for (Pair<UUID, Integer> combatTag : this.combatTags) {
             combatTag.setRight(combatTag.getRight()-1);
@@ -244,7 +269,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
         for (Triple<UUID, Integer, Integer> trustedGroup : this.trustedList) {
             if (trustedGroup.getMiddle() >= this.player.getWorld().getGameRules().getInt(TaggedGameRules.AUTO_UNTRUST_COUNT)) {
                 if (this.player.getWorld().getPlayerByUuid(trustedGroup.getLeft()) instanceof PlayerEntity autoUntrusted) {
-                    if (autoUntrusted.shouldRenderName() && !autoUntrusted.hasStatusEffect(StatusEffects.INVISIBILITY)) this.player.sendMessage(Text.translatable("gameplay.tagged.auto_untrust", getPlayerName(autoUntrusted)).formatted(Formatting.RED));
+                    if (autoUntrusted.shouldRenderName() && !autoUntrusted.isInvisible() && !autoUntrusted.hasStatusEffect(StatusEffects.INVISIBILITY)   ) this.player.sendMessage(Text.translatable("gameplay.tagged.auto_untrust", getPlayerName(autoUntrusted)).formatted(Formatting.RED));
                 }
                 trustedToBeRemoved.add(this.trustedList.indexOf(trustedGroup));
             }

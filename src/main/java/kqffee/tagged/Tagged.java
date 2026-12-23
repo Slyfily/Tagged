@@ -10,6 +10,7 @@ import kqffee.tagged.registry.TaggedTags;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -21,6 +22,8 @@ import net.minecraft.util.Pair;
 import net.minecraft.world.GameRules;
 import org.apache.commons.lang3.tuple.Triple;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class Tagged implements ModInitializer {
@@ -97,34 +100,34 @@ public class Tagged implements ModInitializer {
                             ));
                 });
 
-        CommandRegistrationCallback.EVENT.register( (dispatcher,
-                                                     registryAccess, environment) -> {
-            dispatcher.register(CommandManager.literal("listallies").requires(source -> source.hasPermissionLevel(2))
-                    .executes(context -> {
-                        int i = 0;
-
-                        MutableText text = Text.empty();
-                        if (context.getSource().getPlayer() != null) {
-                            for (Triple<UUID, Integer, Integer> trustedGroup : TaggedComponents.COMBAT_TAGS.get(context.getSource().getPlayer()).allyList()) {
-                                if (context.getSource().getServer().getUserCache() != null && context.getSource().getServer().getUserCache().getByUuid(trustedGroup.getLeft()).isPresent()) {
-                                    text.append(context.getSource().getServer().getUserCache().getByUuid(trustedGroup.getLeft()).get().getName());
-                                    text.append(Text.literal(", "));
-                                    i++;
-                                }
-                            }
-                        }
-
-                        if (!text.getString().isBlank()) {
-                            text.append(Text.translatable("gameplay.tagged.ally_list"));
-                            context.getSource().sendFeedback(() -> text.formatted(Formatting.GREEN), false);
-                        }
-                        else {
-                            context.getSource().sendFeedback(() -> Text.translatable("gameplay.tagged.no_allies").formatted(Formatting.GRAY), false);
-                        }
-
-                        return i;
-                    }));
-        });
+//        CommandRegistrationCallback.EVENT.register( (dispatcher,
+//                                                     registryAccess, environment) -> {
+//            dispatcher.register(CommandManager.literal("listallies").requires(source -> source.hasPermissionLevel(2))
+//                    .executes(context -> {
+//                        int i = 0;
+//
+//                        MutableText text = Text.empty();
+//                        if (context.getSource().getPlayer() != null) {
+//                            for (Triple<UUID, Integer, Integer> trustedGroup : TaggedComponents.COMBAT_TAGS.get(context.getSource().getPlayer()).allyList()) {
+//                                if (context.getSource().getServer().getUserCache() != null && context.getSource().getServer().getUserCache().getByUuid(trustedGroup.getLeft()).isPresent()) {
+//                                    text.append(context.getSource().getServer().getUserCache().getByUuid(trustedGroup.getLeft()).get().getName());
+//                                    text.append(Text.literal(", "));
+//                                    i++;
+//                                }
+//                            }
+//                        }
+//
+//                        if (!text.getString().isBlank()) {
+//                            text.append(Text.translatable("gameplay.tagged.ally_list"));
+//                            context.getSource().sendFeedback(() -> text.formatted(Formatting.GREEN), false);
+//                        }
+//                        else {
+//                            context.getSource().sendFeedback(() -> Text.translatable("gameplay.tagged.no_allies").formatted(Formatting.GRAY), false);
+//                        }
+//
+//                        return i;
+//                    }));
+//        });
 
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher,
@@ -198,17 +201,18 @@ public class Tagged implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher,
                  registryAccess, environment) -> {
-                    dispatcher.register(CommandManager.literal("listtags")
+                    dispatcher.register(CommandManager.literal("listcombattags")
                             .requires(source -> source.hasPermissionLevel(0))
                             .executes(context -> {
                                 int i = 0;
 
                                 MutableText text = Text.empty();
+                                List<Text> names = new ArrayList<>();
                                 if (context.getSource().getPlayer() != null) {
                                     for (Pair<UUID, Integer> combatTag : TaggedComponents.COMBAT_TAGS.get(context.getSource().getPlayer()).tagList()) {
                                         if (context.getSource().getServer().getPlayerManager().getPlayer(combatTag.getLeft()) != null) {
-                                            text.append(context.getSource().getServer().getPlayerManager().getPlayer(combatTag.getLeft()).getName());
-                                            text.append(Text.literal(", "));
+                                            names.add(CombatTagsComponent.getPlayerName(context.getSource().getServer().getPlayerManager().getPlayer(combatTag.getLeft())));
+
                                             i++;
                                         }
                                     }
@@ -216,6 +220,12 @@ public class Tagged implements ModInitializer {
 
                                 if (!text.getString().isBlank()) {
                                     text.append(Text.translatable("gameplay.tagged.tag_list"));
+
+                                    for (int j = 0; j < names.size(); j++) {
+                                        text.append(names.get(j));
+                                        if (j < names.size()-1) text.append(Text.literal(", "));
+                                    }
+
                                     context.getSource().sendFeedback(() -> text.formatted(Formatting.RED), false);
                                 }
                                 else {
@@ -316,7 +326,7 @@ public class Tagged implements ModInitializer {
 
         for (ServerPlayerEntity player : EntityArgumentType.getPlayers(context, "players")) {
             if (TaggedComponents.COMBAT_TAGS.get(player).removeCombatTag(context.getSource().getPlayer())) {
-                context.getSource().sendFeedback(() -> Text.translatable("gameplay.tagged.apologize", CombatTagsComponent.getPlayerName(player)).formatted(Formatting.GRAY), false);
+                if (player.shouldRenderName() && !player.hasStatusEffect(StatusEffects.INVISIBILITY) && !player.isInvisible()) context.getSource().sendFeedback(() -> Text.translatable("gameplay.tagged.apologize", CombatTagsComponent.getPlayerName(player)).formatted(Formatting.GRAY), false);
                 i++;
             }
         }

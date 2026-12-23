@@ -6,12 +6,14 @@
   "mixins": [
     "ChorusFruitItemMixin",
     "EndCrystalItemMixin",
+    "EnderPearlEntityMixin",
     "EnderPearlItemMixin",
     "ItemMixin",
     "LivingEntityMixin",
     "MaceItemMixin",
     "PlayerEntityMixin",
     "ServerPlayerEntityMixin",
+    "TridentItemMixin",
     "WindChargeItemMixin"
   ],
   "client": [

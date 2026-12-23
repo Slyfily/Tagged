@@ -10,9 +10,11 @@ import java.util.List;
 public interface TaggedGameRules {
      List<GameRules.Key> TAGGED_GAME_RULES = new ArrayList<>();
 
-     GameRules.Key<GameRules.IntRule> COMBAT_TAG_DURATION = GameRuleRegistry.register("combatTagDuration", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(2400));
+     GameRules.Key<GameRules.IntRule> COMBAT_TAG_DURATION = GameRuleRegistry.register("combatTagDuration", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(3000));
+     GameRules.Key<GameRules.IntRule> MUTUAL_COMBAT_TAG_DURATION = GameRuleRegistry.register("mutualCombatTagDuration", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(200));
      GameRules.Key<GameRules.IntRule> AUTO_UNTRUST_COUNT = GameRuleRegistry.register("autoUntrustCount", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(8));
      GameRules.Key<GameRules.IntRule> AUTO_UNTRUST_COUNT_DECREMENT_TIME = GameRuleRegistry.register("autoUntrustCountDecrementTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(40));
+     GameRules.Key<GameRules.BooleanRule> RIPTIDE_IN_COMBAT = GameRuleRegistry.register("riptideEnabledInCombat", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(false));
 
      GameRules.Key<GameRules.IntRule> ELYTRA_DISABLE_TIME = GameRuleRegistry.register("elytraDisableTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(1200));
      GameRules.Key<GameRules.IntRule> TOTEM_COOLDOWN_TIME = GameRuleRegistry.register("genericTotemCooldownTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(6000));
@@ -22,7 +24,7 @@ public interface TaggedGameRules {
      GameRules.Key<GameRules.IntRule> CHORUS_COOLDOWN_TIME = GameRuleRegistry.register("chorusFruitCooldownTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(20));
      GameRules.Key<GameRules.IntRule> WIND_CHARGE_COOLDOWN_TIME = GameRuleRegistry.register("windChargeCooldownTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(10));
      GameRules.Key<GameRules.IntRule> MACE_CD_TIME = GameRuleRegistry.register("maceCooldownTimeTagged", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(0));
-     GameRules.Key<GameRules.BooleanRule> ELYTRA_DISABLING = GameRuleRegistry.register("allowElytraDisabling", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
+     GameRules.Key<GameRules.BooleanRule> ELYTRA_DISABLING = GameRuleRegistry.register("allowElytraDisabling", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(false));
      GameRules.Key<GameRules.BooleanRule> NOTCH_ENABLED = GameRuleRegistry.register("enchantedGoldenApplesEnabled", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
      GameRules.Key<GameRules.BooleanRule> PEARLS_ENABLED = GameRuleRegistry.register("enderPearlsEnabled", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
      GameRules.Key<GameRules.BooleanRule> DISABLE_COOLDOWN_ATTACKS = GameRuleRegistry.register("preventCoolingDownItemAttacking", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
@@ -35,6 +37,7 @@ public interface TaggedGameRules {
           TAGGED_GAME_RULES.add(COMBAT_TAG_DURATION);
           TAGGED_GAME_RULES.add(AUTO_UNTRUST_COUNT);
           TAGGED_GAME_RULES.add(AUTO_UNTRUST_COUNT_DECREMENT_TIME);
+          TAGGED_GAME_RULES.add(RIPTIDE_IN_COMBAT);
 
           TAGGED_GAME_RULES.add(ELYTRA_DISABLE_TIME);
           TAGGED_GAME_RULES.add(TOTEM_COOLDOWN_TIME);

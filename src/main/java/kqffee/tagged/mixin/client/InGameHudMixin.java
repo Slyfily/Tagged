@@ -55,7 +55,7 @@ public abstract class InGameHudMixin {
             if (Tagged.taggedConfig.ally_check_display.showAllyCheckMode == 2) {
                 context.drawText(this.getTextRenderer(), Text.translatable(enabled ? "gameplay.tagged.ally_checks_enabled" : "gameplay.tagged.ally_checks_disabled").withColor(enabled ? Tagged.taggedConfig.ally_check_display.allyCheckEnabledTextColor : Tagged.taggedConfig.ally_check_display.allyCheckDisabledTextColor), 10 + Tagged.taggedConfig.ally_check_display.allyCheckTextYOffset, 10 - Tagged.taggedConfig.ally_check_display.allyCheckTextYOffset, enabled ? Tagged.taggedConfig.ally_check_display.allyCheckEnabledTextColor : Tagged.taggedConfig.ally_check_display.allyCheckDisabledTextColor, true);
             } else if (Tagged.taggedConfig.ally_check_display.showAllyCheckMode == 3 && !enabled) {
-                context.drawText(this.getTextRenderer(), Text.translatable("gameplay.tagged.ally_checks_disabled").withColor(Tagged.taggedConfig.ally_check_display.allyCheckEnabledTextColor), 10 + Tagged.taggedConfig.ally_check_display.allyCheckTextYOffset, 10 - Tagged.taggedConfig.ally_check_display.allyCheckTextYOffset, Tagged.taggedConfig.ally_check_display.allyCheckDisabledTextColor, true);
+                context.drawText(this.getTextRenderer(), Text.translatable("gameplay.tagged.ally_checks_disabled").withColor(Tagged.taggedConfig.ally_check_display.allyCheckDisabledTextColor), 10 + Tagged.taggedConfig.ally_check_display.allyCheckTextYOffset, 10 - Tagged.taggedConfig.ally_check_display.allyCheckTextYOffset, Tagged.taggedConfig.ally_check_display.allyCheckDisabledTextColor, true);
             }
         }
     }

@@ -20,6 +20,7 @@ public class TaggedConfig implements ConfigData {
         @ConfigEntry.ColorPicker
         public int tagDurationTextColor = 16733525;
         public boolean notifications = false;
+        public boolean mutualTagNotification = false;
     }
 
     public static class AllyChecks {
