@@ -1,18 +1,20 @@
 package kqffee.tagged.cca;
 
 import kqffee.tagged.Tagged;
+import kqffee.tagged.payload.NotificationPayload;
 import kqffee.tagged.registry.TaggedGameRules;
 import kqffee.tagged.registry.TaggedTags;
-import net.minecraft.client.network.ClientPlayerEntity;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Pair;
 import org.apache.commons.lang3.tuple.Triple;
@@ -104,7 +106,15 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
             }
         }
         combatTags.add(new Pair<>(aggressor.getUuid(), this.player.getWorld().getGameRules().getInt(TaggedGameRules.COMBAT_TAG_DURATION)));
-        if (Tagged.taggedConfig.combat_tags.notifications) this.player.sendMessage(Text.translatable("gameplay.tagged.enter_combat", getPlayerName(aggressor)).formatted(Formatting.RED));
+
+        if (this.player instanceof ServerPlayerEntity) {
+            NbtCompound payloadNbt = new NbtCompound();
+            payloadNbt.putInt("type", 0);
+            payloadNbt.putString("key", "gameplay.tagged.enter_combat");
+            payloadNbt.putString("name", getPlayerName(aggressor).getString());
+            payloadNbt.putInt("color_index", Formatting.RED.getColorIndex());
+            ServerPlayNetworking.send((ServerPlayerEntity) this.player, new NotificationPayload(payloadNbt));
+        }
 
         TaggedComponents.COMBAT_TAGS.sync(this.player);
     }
@@ -118,7 +128,14 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
             }
         }
         combatTags.add(new Pair<>(aggressor.getUuid(), this.player.getWorld().getGameRules().getInt(TaggedGameRules.MUTUAL_COMBAT_TAG_DURATION)));
-        if (Tagged.taggedConfig.combat_tags.mutualTagNotification) this.player.sendMessage(Text.translatable("gameplay.tagged.mutual_enter_combat", getPlayerName(aggressor)).formatted(Formatting.RED));
+        if (this.player instanceof ServerPlayerEntity) {
+            NbtCompound payloadNbt = new NbtCompound();
+            payloadNbt.putInt("type", 1);
+            payloadNbt.putString("key", "gameplay.tagged.mutual_enter_combat");
+            payloadNbt.putString("name", getPlayerName(aggressor).getString());
+            payloadNbt.putInt("color_index", Formatting.RED.getColorIndex());
+            ServerPlayNetworking.send((ServerPlayerEntity) this.player, new NotificationPayload(payloadNbt));
+        }
 
         TaggedComponents.COMBAT_TAGS.sync(this.player);
     }
@@ -127,7 +144,14 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
         for (Pair<UUID, Integer> combatTag : this.combatTags) {
             if (combatTag.getLeft().equals(aggressor.getUuid())) {
                 this.combatTags.remove(combatTag);
-                if (Tagged.taggedConfig.combat_tags.notifications) this.player.sendMessage(Text.translatable("gameplay.tagged.exit_combat", getPlayerName(aggressor)).formatted(Formatting.GRAY));
+                if (this.player instanceof ServerPlayerEntity) {
+                    NbtCompound payloadNbt = new NbtCompound();
+                    payloadNbt.putInt("type", 0);
+                    payloadNbt.putString("key", "gameplay.tagged.exit_combat");
+                    payloadNbt.putString("name", getPlayerName(aggressor).getString());
+                    payloadNbt.putInt("color_index", Formatting.GRAY.getColorIndex());
+                    ServerPlayNetworking.send((ServerPlayerEntity) this.player, new NotificationPayload(payloadNbt));
+                }
 
                 if (this.combatTags.isEmpty()) {
                     for (Item item : Registries.ITEM.stream().toList()) {
@@ -149,7 +173,14 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
         for (Pair<UUID, Integer> combatTag : this.combatTags) {
             if (combatTag.getLeft().equals(aggressor)) {
                 this.combatTags.remove(combatTag);
-                if (Tagged.taggedConfig.combat_tags.notifications) this.player.sendMessage(Text.translatable("gameplay.tagged.exit_combat", this.getPlayerName(aggressor)).formatted(Formatting.GRAY));
+                if (this.player instanceof ServerPlayerEntity) {
+                    NbtCompound payloadNbt = new NbtCompound();
+                    payloadNbt.putInt("type", 0);
+                    payloadNbt.putString("key", "gameplay.tagged.exit_combat");
+                    payloadNbt.putString("name", getPlayerName(aggressor).getString());
+                    payloadNbt.putInt("color_index", Formatting.GRAY.getColorIndex());
+                    ServerPlayNetworking.send((ServerPlayerEntity) this.player, new NotificationPayload(payloadNbt));
+                }
 
                 if (this.combatTags.isEmpty()) {
                     for (Item item : Registries.ITEM.stream().toList()) {
@@ -236,7 +267,14 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
             if (this.player.getServer()== null) return false;
 
             boolean remove = this.player.getServer().getPlayerManager().getPlayer(combatTag.getLeft()) == null || combatTag.getRight() <= 0;
-            if (remove && Tagged.taggedConfig.combat_tags.notifications) this.player.sendMessage(Text.translatable("gameplay.tagged.exit_combat", getPlayerName(combatTag.getLeft())).formatted(Formatting.GRAY));
+            if (this.player instanceof ServerPlayerEntity) {
+                NbtCompound payloadNbt = new NbtCompound();
+                payloadNbt.putInt("type", 0);
+                payloadNbt.putString("key", "gameplay.tagged.exit_combat");
+                payloadNbt.putString("name", getPlayerName(combatTag.getLeft()).getString());
+                payloadNbt.putInt("color_index", Formatting.GRAY.getColorIndex());
+                ServerPlayNetworking.send((ServerPlayerEntity) this.player, new NotificationPayload(payloadNbt));
+            }
             return remove;
         });
         if (this.combatTags.size() <= 0 && combatTagCount > 0) {

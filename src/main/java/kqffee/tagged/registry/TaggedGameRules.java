@@ -14,6 +14,7 @@ public interface TaggedGameRules {
      GameRules.Key<GameRules.IntRule> MUTUAL_COMBAT_TAG_DURATION = GameRuleRegistry.register("mutualCombatTagDuration", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(200));
      GameRules.Key<GameRules.IntRule> AUTO_UNTRUST_COUNT = GameRuleRegistry.register("autoUntrustCount", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(8));
      GameRules.Key<GameRules.IntRule> AUTO_UNTRUST_COUNT_DECREMENT_TIME = GameRuleRegistry.register("autoUntrustCountDecrementTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(40));
+     GameRules.Key<GameRules.BooleanRule> DISABLE_ALLY_LIST_IN_COMBAT = GameRuleRegistry.register("disableAllyListInCombat", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(false));
      GameRules.Key<GameRules.BooleanRule> RIPTIDE_IN_COMBAT = GameRuleRegistry.register("riptideEnabledInCombat", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(false));
 
      GameRules.Key<GameRules.IntRule> ELYTRA_DISABLE_TIME = GameRuleRegistry.register("elytraDisableTime", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(1200));
