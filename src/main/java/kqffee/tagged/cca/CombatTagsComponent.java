@@ -267,7 +267,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
             if (this.player.getServer()== null) return false;
 
             boolean remove = this.player.getServer().getPlayerManager().getPlayer(combatTag.getLeft()) == null || combatTag.getRight() <= 0;
-            if (this.player instanceof ServerPlayerEntity) {
+            if (remove && this.player instanceof ServerPlayerEntity) {
                 NbtCompound payloadNbt = new NbtCompound();
                 payloadNbt.putInt("type", 0);
                 payloadNbt.putString("key", "gameplay.tagged.exit_combat");
@@ -307,7 +307,7 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
         for (Triple<UUID, Integer, Integer> trustedGroup : this.trustedList) {
             if (trustedGroup.getMiddle() >= this.player.getWorld().getGameRules().getInt(TaggedGameRules.AUTO_UNTRUST_COUNT)) {
                 if (this.player.getWorld().getPlayerByUuid(trustedGroup.getLeft()) instanceof PlayerEntity autoUntrusted) {
-                    if (autoUntrusted.shouldRenderName() && !autoUntrusted.isInvisible() && !autoUntrusted.hasStatusEffect(StatusEffects.INVISIBILITY)   ) this.player.sendMessage(Text.translatable("gameplay.tagged.auto_untrust", getPlayerName(autoUntrusted)).formatted(Formatting.RED));
+                    if (autoUntrusted.shouldRenderName() && !autoUntrusted.isInvisible() && !autoUntrusted.hasStatusEffect(StatusEffects.INVISIBILITY)) this.player.sendMessage(Text.translatable("gameplay.tagged.auto_untrust", getPlayerName(autoUntrusted)).formatted(Formatting.RED));
                 }
                 trustedToBeRemoved.add(this.trustedList.indexOf(trustedGroup));
             }
@@ -337,13 +337,13 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
         this.trustedList = new ArrayList<>();
         for (int i = 0; i < tag.getInt("tagCount"); i++) {
             if (tag.contains("aggressor" + i) && tag.contains("tagTime" + i)) {
-                this.combatTags.add(new Pair<>(UUID.fromString(tag.getString("aggressor" + i)), tag.getInt("tagTime" + i)));
+                this.combatTags.add(new Pair<>(tag.getUuid("aggressor" + i), tag.getInt("tagTime" + i)));
             }
         }
 
         for (int i = 0; i < tag.getInt("allyCount"); i++) {
             if (tag.contains("ally" + i) && tag.contains("untrustCounter" + i) && tag.contains("untrustCounterCd" + i)) {
-                this.trustedList.add(Triple.of(UUID.fromString(tag.getString("ally" + i)), tag.getInt("untrustCounter" + i), tag.getInt("untrustCounterCd" + i)));
+                this.trustedList.add(Triple.of(tag.getUuid("ally" + i), tag.getInt("untrustCounter" + i), tag.getInt("untrustCounterCd" + i)));
             }
         }
     }
@@ -354,13 +354,13 @@ public class CombatTagsComponent implements AutoSyncedComponent, ServerTickingCo
 
         tag.putInt("tagCount", this.combatTags.size());
         for (int i = 0; i < this.combatTags.size(); i++) {
-            tag.putString("aggressor" + i, this.combatTags.get(i).getLeft().toString());
+            tag.putUuid("aggressor" + i, this.combatTags.get(i).getLeft());
             tag.putInt("tagTime" + i, this.combatTags.get(i).getRight());
         }
 
         tag.putInt("allyCount", this.trustedList.size());
         for (int i = 0; i < this.trustedList.size(); i++) {
-            tag.putString("ally" + i, this.trustedList.get(i).getLeft().toString());
+            tag.putUuid("ally" + i, this.trustedList.get(i).getLeft());
             tag.putInt("untrustCounter" + i, this.trustedList.get(i).getMiddle());
             tag.putInt("untrustCounterCd" + i, this.trustedList.get(i).getRight());
         }
