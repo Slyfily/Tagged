@@ -14,6 +14,6 @@ public class TaggedComponents implements EntityComponentInitializer {
 
     @Override
     public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
-        registry.beginRegistration(PlayerEntity.class, COMBAT_TAGS).respawnStrategy(RespawnCopyStrategy.NEVER_COPY).end(CombatTagsComponent::new);
+        registry.beginRegistration(PlayerEntity.class, COMBAT_TAGS).respawnStrategy(RespawnCopyStrategy.ALWAYS_COPY).end(CombatTagsComponent::new);
     }
 }
